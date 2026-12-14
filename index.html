@@ -63,7 +63,7 @@
 
   header{
     position:sticky;top:0;z-index:50;
-    background:rgba(0,0,0,0.82);
+    background:#0097AC;
     backdrop-filter:blur(10px);
     border-bottom:1px solid rgba(255,255,255,0.12);
   }
@@ -245,16 +245,20 @@
   }
   .btn-small:hover{border-color:var(--orange);color:var(--orange);}
   .btn-small.active{background:var(--orange);color:var(--btn-text);border-color:var(--orange);}
+  .products-viewer{position:relative;max-width:1000px;margin:0 auto;padding:0 58px;box-sizing:border-box;}
+  .products-grid .product-img{aspect-ratio:16/10;}
   .products-grid{
-    display:flex;flex-direction:row;gap:14px;overflow-x:auto;
-    scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;
-    padding:4px 2px 14px;
+    display:flex;flex-direction:row;overflow-x:auto;
+    scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;
   }
-  .products-grid .product-card{
-    flex:0 0 280px;scroll-snap-align:start;border:1px solid var(--line);
-  }
+  .products-grid::-webkit-scrollbar{display:none;}
+  .products-grid .product-card{flex:0 0 100%;scroll-snap-align:center;scroll-snap-stop:always;border:1px solid var(--line);box-sizing:border-box;}
   .products-grid .product-empty{flex:1;}
-  @media(max-width:600px){ .products-grid .product-card{flex-basis:78vw;} }
+  .pv-arrow{position:absolute;top:40%;transform:translateY(-50%);z-index:5;width:44px;height:44px;border-radius:50%;border:none;background:#0097AC;color:#fff;font-size:28px;line-height:1;cursor:pointer;display:none;align-items:center;justify-content:center;}
+  .pv-arrow:hover{background:var(--orange);}
+  .pv-prev{left:6px;} .pv-next{right:6px;}
+  @media(max-width:600px){.products-viewer{padding:0 40px;} .pv-arrow{width:34px;height:34px;font-size:22px;} .pv-prev{left:3px;} .pv-next{right:3px;}}
+  .pv-counter{text-align:center;margin-top:12px;font-family:'IBM Plex Mono',monospace;font-size:.8rem;color:rgba(var(--paper-rgb),0.6);}
   .product-card{
     background:var(--navy-dark);display:flex;flex-direction:column;
     position:relative;
@@ -272,10 +276,17 @@
   .photo-thumb img{width:100%;height:100%;object-fit:cover;display:block;}
   .photo-thumb button{position:absolute;top:-8px;right:-8px;width:22px;height:22px;border-radius:50%;border:none;background:#c0392b;color:#fff;font-size:14px;line-height:1;cursor:pointer;}
   .photo-thumb span{position:absolute;bottom:0;left:0;right:0;background:rgba(0,0,0,.6);color:#fff;font-size:.6rem;text-align:center;padding:1px 0;}
-  .product-body{padding:20px;flex:1;display:flex;flex-direction:column;}
-  .product-name{font-weight:600;font-size:1rem;margin-bottom:6px;}
-  .product-desc{font-size:0.82rem;color:rgba(var(--paper-rgb),0.55);line-height:1.5;flex:1;margin-bottom:14px;}
-  .product-price{font-family:'Rajdhani';font-size:1.4rem;font-weight:700;color:var(--orange);}
+  .proto-block{margin-top:56px;}
+  .proto-block h3{font-size:clamp(1.4rem,2.6vw,1.9rem);margin:6px 0 8px;}
+  .proto-block .sub{color:rgba(var(--paper-rgb),0.65);line-height:1.6;margin-bottom:22px;}
+  .proto-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:18px;}
+  .proto-card{border:1px solid var(--line);}
+  .proto-open{display:block;text-align:center;text-decoration:none;margin-top:6px;padding:12px;background:var(--orange);color:var(--btn-text);font-size:.8rem;letter-spacing:.05em;text-transform:uppercase;font-weight:600;}
+  .proto-open:hover{opacity:.9;}
+  .product-body{padding:26px;flex:1;display:flex;flex-direction:column;}
+  .product-name{font-weight:600;font-size:1.35rem;line-height:1.3;margin-bottom:10px;}
+  .product-desc{font-size:1.02rem;color:rgba(var(--paper-rgb),0.7);line-height:1.65;flex:1;margin-bottom:14px;}
+  .product-price{font-family:'Rajdhani';font-size:1.8rem;font-weight:700;color:var(--orange);}
   .product-actions{display:flex;gap:8px;margin-top:12px;}
   .product-actions button{
     flex:1;padding:8px;font-size:0.72rem;letter-spacing:0.04em;text-transform:uppercase;
@@ -417,7 +428,7 @@
     .mobile-nav-panel.open{
       display:flex;flex-direction:column;
       position:absolute;top:100%;left:0;right:0;
-      background:rgba(0,0,0,0.92);backdrop-filter:blur(10px);
+      background:#0097AC;backdrop-filter:blur(10px);
       border-bottom:1px solid rgba(255,255,255,0.12);
       padding:10px 32px 20px;z-index:60;
     }
@@ -536,7 +547,49 @@
     <button class="btn-small active" onclick="openServiceModal()">+ Ajouter un service</button>
   </div>
   <div class="services-grid" id="servicesGrid"></div>
+
+  <div class="proto-block" id="protoBlock" style="display:none;">
+    <div class="eyebrow">Prototypes</div>
+    <h3>Nos prototypes : découvrez la méthode d'assemblage</h3>
+    <p class="sub">Ouvrez un prototype pour voir, étape par étape, comment ses pièces s'assemblent.</p>
+    <div style="display:none;margin-bottom:20px;" id="addProtoWrap">
+      <button class="btn-small active" onclick="openProtoModal()">+ Ajouter un prototype</button>
+    </div>
+    <div class="proto-grid" id="protoGrid"></div>
+  </div>
 </section>
+
+<div class="modal-overlay" id="protoModal">
+  <div class="modal-box">
+    <h3 id="protoModalTitle">Ajouter un prototype</h3>
+    <input type="hidden" id="editProtoId">
+    <div class="field">
+      <label for="pName">Titre</label>
+      <input id="pName" type="text" placeholder="Ex: Robot biped en MDF">
+    </div>
+    <div class="field">
+      <label for="pDesc">Description</label>
+      <textarea id="pDesc" placeholder="Matériau, nombre de pièces, principe d'assemblage..."></textarea>
+    </div>
+    <div class="field">
+      <label for="pImgFile">Photos (vous pouvez en choisir plusieurs)</label>
+      <input id="pImgFile" type="file" accept="image/*" multiple onchange="handleProtoImageSelect(event)">
+      <div id="pUploadStatus" style="font-size:0.78rem;color:rgba(var(--paper-rgb),0.5);margin-top:6px;"></div>
+      <div id="pPhotoList" class="photo-list"></div>
+    </div>
+    <div class="field">
+      <label for="pLink">Page d'assemblage (nom du fichier .html ou adresse web)</label>
+      <input id="pLink" type="text" placeholder="Ex: robot-biped-mdf.html">
+      <label for="pHtmlFile" style="margin-top:10px;display:block;">Ou chargez le fichier HTML ici (stocké dans Supabase)</label>
+      <input id="pHtmlFile" type="file" accept=".html,.htm,text/html" onchange="handleProtoHtmlSelect(event)">
+      <div id="pHtmlStatus" style="font-size:0.78rem;color:rgba(var(--paper-rgb),0.5);margin-top:6px;"></div>
+    </div>
+    <div class="modal-actions">
+      <button class="modal-cancel" onclick="closeProtoModal()">Annuler</button>
+      <button class="form-submit" style="flex:1;" onclick="saveProto()">Enregistrer</button>
+    </div>
+  </div>
+</div>
 
 <div class="modal-overlay" id="serviceModal">
   <div class="modal-box">
@@ -581,7 +634,12 @@
       <button class="btn-small" id="editToggleBtn" onclick="toggleEditMode()">Mode édition</button>
     </div>
   </div>
-  <div class="products-grid" id="itemsGrid"></div>
+  <div class="products-viewer">
+    <button type="button" class="pv-arrow pv-prev" id="pvPrev" onclick="slideItems(-1)" aria-label="Précédent">‹</button>
+    <div class="products-grid" id="itemsGrid"></div>
+    <button type="button" class="pv-arrow pv-next" id="pvNext" onclick="slideItems(1)" aria-label="Suivant">›</button>
+    <div class="pv-counter" id="itemsCounter"></div>
+  </div>
   <div style="margin-top:20px;display:none;" id="addItemWrap">
     <button class="btn-small active" onclick="openItemModal()">+ Ajouter un produit</button>
   </div>
@@ -988,9 +1046,11 @@
     document.getElementById('editToggleBtn').textContent = editMode ? "Quitter le mode édition" : "Mode édition";
     document.getElementById('addItemWrap').style.display = editMode ? 'block' : 'none';
     document.getElementById('addServiceWrap').style.display = editMode ? 'block' : 'none';
+    document.getElementById('addProtoWrap').style.display = editMode ? 'block' : 'none';
     document.getElementById('settingsBtn').style.display = editMode ? 'inline-block' : 'none';
     renderItems();
     renderServices();
+    renderProtos();
   }
 
   async function handleContactSubmit(event){
@@ -1180,12 +1240,27 @@
     }
   }
 
+  function slideItems(dir){
+    const g = document.getElementById('itemsGrid');
+    g.scrollBy({ left: dir * g.clientWidth, behavior: 'smooth' });
+  }
+  function updateSlider(){
+    const g = document.getElementById('itemsGrid');
+    const n = g.querySelectorAll('.product-card').length;
+    const i = Math.min(n-1, Math.max(0, Math.round(g.scrollLeft / (g.clientWidth||1))));
+    document.getElementById('pvPrev').style.display = (n>1 && i>0) ? 'flex' : 'none';
+    document.getElementById('pvNext').style.display = (n>1 && i<n-1) ? 'flex' : 'none';
+    document.getElementById('itemsCounter').textContent = n>1 ? `${i+1} / ${n}` : '';
+  }
+  document.addEventListener('DOMContentLoaded', ()=>{ const g=document.getElementById('itemsGrid'); if(g) g.addEventListener('scroll', ()=>requestAnimationFrame(updateSlider)); });
+
   async function renderItems(){
     const list = await loadItems();
     const grid = document.getElementById('itemsGrid');
     grid.innerHTML = "";
     if(list.length === 0){
       grid.innerHTML = `<div class="product-empty">Aucun ${ITEM_LABEL} pour le moment.</div>`;
+      updateSlider();
       return;
     }
     list.forEach(p=>{
@@ -1224,6 +1299,7 @@
         </div>`;
       grid.appendChild(card);
     });
+    updateSlider();
   }
 
   function openItemModal(id){
@@ -1292,6 +1368,139 @@
       document.getElementById('servicesGrid').innerHTML = '<div class="product-empty">Connexion réseau indisponible.</div>';
       return [];
     }
+  }
+
+  /* PROTOTYPES (stockés dans la table settings, clé "prototypes") */
+  let protoCache = [];
+  let protoPhotos = [];
+  function loadProtos(){
+    try{
+      const v = settingsCache.prototypes;
+      protoCache = v ? (typeof v === 'string' ? JSON.parse(v) : v) : [];
+      if(!Array.isArray(protoCache)) protoCache = [];
+    }catch(e){ protoCache = []; }
+  }
+  function protoHref(l){
+    l = (l||'').trim();
+    if(!l) return '';
+    return /^https?:\/\//i.test(l) ? l : l.replace(/^\/+/, '');
+  }
+  function renderProtos(){
+    loadProtos();
+    const block = document.getElementById('protoBlock');
+    const grid = document.getElementById('protoGrid');
+    block.style.display = (protoCache.length || editMode) ? 'block' : 'none';
+    grid.innerHTML = "";
+    if(!protoCache.length){
+      grid.innerHTML = '<div class="product-empty">Aucun prototype pour le moment.</div>';
+      return;
+    }
+    protoCache.forEach(p=>{
+      const plist = parsePhotos(p.img);
+      const imgHtml = plist.length
+        ? `<img class="product-img" src="${escapeAttr(plist[0])}" alt="${escapeAttr(p.name)}">` + (plist.length>1 ? `<div class="thumbs">${plist.map((u,i)=>`<button type="button" class="${i===0?'active':''}" onclick="swapMain(this)"><img src="${escapeAttr(u)}" alt=""></button>`).join('')}</div>` : '')
+        : `<div class="product-img" style="display:flex;align-items:center;justify-content:center;color:rgba(var(--paper-rgb),0.25);font-family:'IBM Plex Mono';font-size:0.75rem;">Pas d'image</div>`;
+      const href = protoHref(p.link);
+      const card = document.createElement('div');
+      card.className = 'product-card proto-card';
+      card.innerHTML = `
+        ${imgHtml}
+        <div class="product-body">
+          <div class="product-name">${escapeHtml(p.name)}</div>
+          <div class="product-desc">${escapeHtml(p.description||"")}</div>
+          ${href ? `<a class="proto-open" href="${escapeAttr(href)}" target="_blank" rel="noopener">Voir la méthode d'assemblage →</a>` : ''}
+          <div class="product-actions" style="display:${editMode?'flex':'none'};margin-top:8px;">
+            <button onclick="openProtoModal('${p.id}')">Modifier</button>
+            <button onclick="deleteProto('${p.id}')">Supprimer</button>
+          </div>
+        </div>`;
+      grid.appendChild(card);
+    });
+  }
+  function renderProtoPhotoList(){
+    const box = document.getElementById('pPhotoList');
+    box.innerHTML = protoPhotos.map((u,i)=>`<div class="photo-thumb"><img src="${escapeAttr(u)}" alt=""><button type="button" onclick="removeProtoPhoto(${i})" aria-label="Retirer">×</button>${i===0?'<span>Principale</span>':''}</div>`).join('');
+  }
+  function removeProtoPhoto(i){ protoPhotos.splice(i,1); renderProtoPhotoList(); }
+  async function handleProtoImageSelect(event){
+    const files = Array.from(event.target.files || []);
+    if(!files.length) return;
+    const statusEl = document.getElementById('pUploadStatus');
+    if(!supabaseClient){ statusEl.textContent = "Connexion à la base de données indisponible."; return; }
+    let ok = 0, fail = 0;
+    for(let i=0;i<files.length;i++){
+      statusEl.textContent = `Envoi de la photo ${i+1}/${files.length}...`;
+      let blob;
+      try{ blob = await compressImage(files[i], 1280, 0.82); } catch(e){ blob = files[i]; }
+      const path = `prototypes/${Date.now()}-${i}-${Math.random().toString(36).slice(2,6)}.jpg`;
+      try{
+        const { error } = await supabaseClient.storage.from('images').upload(path, blob, { upsert: true, contentType: 'image/jpeg' });
+        if(error){ console.error(error); fail++; continue; }
+        const { data } = supabaseClient.storage.from('images').getPublicUrl(path);
+        protoPhotos.push(data.publicUrl); ok++; renderProtoPhotoList();
+      }catch(e){ console.error(e); fail++; }
+    }
+    statusEl.textContent = fail ? `${ok} photo(s) envoyée(s) ✓, ${fail} échec(s).` : `${ok} photo(s) compressée(s) et envoyée(s) ✓`;
+    event.target.value = "";
+  }
+  async function handleProtoHtmlSelect(event){
+    const file = (event.target.files||[])[0];
+    if(!file) return;
+    const st = document.getElementById('pHtmlStatus');
+    if(!supabaseClient){ st.textContent = "Connexion à la base de données indisponible."; return; }
+    st.textContent = "Envoi en cours...";
+    const path = `prototypes/${Date.now()}-${Math.random().toString(36).slice(2,6)}.txt`;
+    try{
+      const blob = new Blob([await file.text()], { type: 'text/plain' });
+      const { error } = await supabaseClient.storage.from('images').upload(path, blob, { upsert: true, contentType: 'text/plain' });
+      if(error){ st.textContent = "Erreur d'envoi : " + error.message; return; }
+      const { data } = supabaseClient.storage.from('images').getPublicUrl(path);
+      const title = document.getElementById('pName').value.trim();
+      document.getElementById('pLink').value = 'viewer.html?src=' + encodeURIComponent(data.publicUrl) + (title ? '&t=' + encodeURIComponent(title) : '');
+      st.textContent = "Fichier envoyé ✓ — le lien est rempli automatiquement.";
+    }catch(e){ console.error(e); st.textContent = "Erreur lors de l'envoi."; }
+    event.target.value = "";
+  }
+  function openProtoModal(id){
+    loadProtos();
+    document.getElementById('protoModal').classList.add('open');
+    document.getElementById('editProtoId').value = id || "";
+    const p = id ? protoCache.find(x=>x.id===id) : null;
+    document.getElementById('protoModalTitle').textContent = p ? "Modifier le prototype" : "Ajouter un prototype";
+    document.getElementById('pName').value = p ? p.name : "";
+    document.getElementById('pDesc').value = p ? (p.description||"") : "";
+    document.getElementById('pLink').value = p ? (p.link||"") : "";
+    protoPhotos = p ? parsePhotos(p.img) : [];
+    document.getElementById('pUploadStatus').textContent = "";
+    document.getElementById('pHtmlStatus').textContent = "";
+    renderProtoPhotoList();
+  }
+  function closeProtoModal(){ document.getElementById('protoModal').classList.remove('open'); }
+  async function saveProto(){
+    const name = document.getElementById('pName').value.trim();
+    if(!name){ alert("Le titre est obligatoire."); return; }
+    const entry = {
+      id: document.getElementById('editProtoId').value || Date.now().toString(36),
+      name,
+      description: document.getElementById('pDesc').value.trim(),
+      img: protoPhotos.join('|'),
+      link: document.getElementById('pLink').value.trim()
+    };
+    loadProtos();
+    const idx = protoCache.findIndex(x=>x.id===entry.id);
+    if(idx>=0) protoCache[idx] = entry; else protoCache.push(entry);
+    const ok = await saveSetting('prototypes', JSON.stringify(protoCache));
+    if(!ok){ alert("Erreur lors de l'enregistrement dans la base de données."); return; }
+    closeProtoModal();
+    renderProtos();
+  }
+  async function deleteProto(id){
+    if(!confirm("Supprimer ce prototype ?")) return;
+    loadProtos();
+    protoCache = protoCache.filter(x=>x.id!==id);
+    const ok = await saveSetting('prototypes', JSON.stringify(protoCache));
+    if(!ok){ alert("Erreur lors de la suppression."); return; }
+    renderProtos();
   }
 
   async function renderServices(){
@@ -1405,6 +1614,7 @@
     renderBranding();
     renderItems();
     renderServices();
+    renderProtos();
     revealAdminToolbarIfSecret();
   })();
 
