@@ -239,7 +239,7 @@
   .btn-small:hover{border-color:var(--orange);color:var(--orange);}
   .btn-small.active{background:var(--orange);color:var(--btn-text);border-color:var(--orange);}
   .products-viewer{position:relative;max-width:1000px;margin:0 auto;padding:0 58px;box-sizing:border-box;}
-  .products-grid .product-img{aspect-ratio:16/10;}
+  .products-grid .product-img{aspect-ratio:auto;height:auto;max-height:520px;min-height:180px;object-fit:contain;background:rgba(var(--paper-rgb),0.05);}
   .products-grid{
     display:flex;flex-direction:row;overflow-x:auto;
     scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;
