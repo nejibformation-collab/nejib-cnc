@@ -1399,6 +1399,20 @@
 
   /* PROTOTYPES (stockés dans la table settings, clé "prototypes") */
   let protoCache = [];
+  /* Prototypes intégrés au site (modifiables / supprimables en mode édition) */
+  const BUILTIN_PROTOS = [
+    { id:'builtin-explorateur', name:"Robot explorateur MDF", img:"", link:"robot-explorateur-mdf.html",
+      description:"Guide d'assemblage pas à pas en 3D d'un robot explorateur à chenilles en MDF découpé au laser : 45 pièces numérotées, tête à deux capteurs, antennes, bras et pinces articulés en M3. On tourne la maquette, on avance d'étape en étape, puis on bouge les bras et les pinces." },
+    { id:'builtin-humanoide', name:"Robot humanoïde MDF", img:"", link:"robot-humanoide-mdf.html",
+      description:"Guide d'assemblage pas à pas en 3D d'un robot humanoïde articulé en MDF découpé au laser : 67 pièces numérotées, épaules, coudes, hanches et genoux boulonnés en M3. On tourne la maquette, on avance d'étape en étape, puis on plie les bras et les jambes avec des curseurs ou des poses prêtes (salut, marche)." }
+  ];
+  function allProtos(){
+    loadProtos();
+    const map = new Map();
+    BUILTIN_PROTOS.forEach(b=>map.set(b.id,b));
+    protoCache.forEach(p=>{ if(p.deleted) map.delete(p.id); else map.set(p.id,p); });
+    return Array.from(map.values());
+  }
   let protoPhotos = [];
   function loadProtos(){
     try{
@@ -1413,17 +1427,17 @@
     return /^https?:\/\//i.test(l) ? l : l.replace(/^\/+/, '');
   }
   function renderProtos(){
-    loadProtos();
+    const list = allProtos();
     const block = document.getElementById('prototypes');
     const grid = document.getElementById('protoGrid');
-    block.style.display = (protoCache.length || editMode) ? 'block' : 'none';
+    block.style.display = (list.length || editMode) ? 'block' : 'none';
     grid.innerHTML = "";
-    if(!protoCache.length){
+    if(!list.length){
       grid.innerHTML = '<div class="product-empty">Aucun prototype pour le moment.</div>';
       updateProtoSlider();
       return;
     }
-    protoCache.forEach(p=>{
+    list.forEach(p=>{
       const plist = parsePhotos(p.img);
       const imgHtml = plist.length
         ? `<img class="product-img" src="${escapeAttr(plist[0])}" alt="${escapeAttr(p.name)}">` + (plist.length>1 ? `<div class="thumbs">${plist.map((u,i)=>`<button type="button" class="${i===0?'active':''}" onclick="swapMain(this)"><img src="${escapeAttr(u)}" alt=""></button>`).join('')}</div>` : '')
@@ -1494,7 +1508,7 @@
     loadProtos();
     document.getElementById('protoModal').classList.add('open');
     document.getElementById('editProtoId').value = id || "";
-    const p = id ? protoCache.find(x=>x.id===id) : null;
+    const p = id ? allProtos().find(x=>x.id===id) : null;
     document.getElementById('protoModalTitle').textContent = p ? "Modifier le prototype" : "Ajouter un prototype";
     document.getElementById('pName').value = p ? p.name : "";
     document.getElementById('pDesc').value = p ? (p.description||"") : "";
@@ -1527,6 +1541,7 @@
     if(!confirm("Supprimer ce prototype ?")) return;
     loadProtos();
     protoCache = protoCache.filter(x=>x.id!==id);
+    if(BUILTIN_PROTOS.some(b=>b.id===id)) protoCache.push({ id, deleted:true });
     const ok = await saveSetting('prototypes', JSON.stringify(protoCache));
     if(!ok){ alert("Erreur lors de la suppression."); return; }
     renderProtos();
