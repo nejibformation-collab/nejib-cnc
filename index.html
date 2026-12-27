@@ -496,6 +496,7 @@
     </div>
     <ul>
       <li><a href="#services">Usinage bois</a></li>
+      <li><a href="#impression3d">Impression 3D</a></li>
       <li><a href="#produits">Produits</a></li>
       <li><a href="formation.html">Formation enfants</a></li>
       <li><a href="#contact">Contact</a></li>
@@ -505,6 +506,7 @@
     <button class="hamburger-btn" onclick="toggleMobileNav()" aria-label="Menu">☰</button>
     <div class="mobile-nav-panel" id="mobileNavPanel">
       <a href="#services" onclick="closeMobileNav()">Usinage bois</a>
+      <a href="#impression3d" onclick="closeMobileNav()">Impression 3D</a>
       <a href="#produits" onclick="closeMobileNav()">Produits</a>
       <a href="formation.html" onclick="closeMobileNav()">Formation enfants</a>
       <a href="#contact" onclick="closeMobileNav()">Contact</a>
@@ -521,9 +523,9 @@
 
 <section class="hero">
   <div>
-    <div class="eyebrow">Usinage CNC bois · Innovate · Design · Create</div>
-    <h1 data-field="heroTitle">Chaque pièce en bois, <em>usinée</em> au dixième de millimètre.</h1>
-    <p data-field="heroText">Nejib CNC conçoit et découpe vos pièces bois sur commande numérique — panneaux, agencement, mobilier et pièces sur mesure.</p>
+    <div class="eyebrow">Usinage CNC bois · Impression 3D · Innovate · Design · Create</div>
+    <h1 data-field="heroTitle2">Vos idées prennent <em>forme</em>, en bois comme en 3D.</h1>
+    <p data-field="heroText2">Nejib CNC conçoit et fabrique vos pièces sur mesure : découpe bois sur commande numérique (panneaux, agencement, mobilier) et impression 3D personnalisée (prototypes, pièces techniques, objets déco, cadeaux).</p>
     <div class="hero-actions">
       <a href="#contactForm" class="btn-primary">Demander un devis</a>
       <a href="formation.html" class="btn-outline">Découvrir la formation enfants</a>
@@ -540,6 +542,21 @@
     </svg>
     <div class="coord-label">X 214.6 · Y 88.2 · Z -3.00</div>
   </div>
+</section>
+
+<section id="impression3d">
+  <div class="section-head">
+    <div class="eyebrow">Impression 3D</div>
+    <h2>Impression 3D personnalisée</h2>
+    <p>De l'idée à l'objet. Envoyez-nous votre fichier 3D, un croquis ou une simple photo : nous modélisons et imprimons votre pièce, à l'unité ou en petite série.</p>
+  </div>
+  <div class="services-grid">
+    <div class="service-card"><h3>Prototypes et maquettes</h3></div>
+    <div class="service-card"><h3>Pièces de remplacement</h3></div>
+    <div class="service-card"><h3>Décoration et cadeaux personnalisés</h3></div>
+    <div class="service-card"><h3>Logos, enseignes et porte-clés</h3></div>
+  </div>
+  <div style="margin-top:28px;"><a href="#contactForm" class="btn-primary">Demander un devis</a></div>
 </section>
 
 <div class="stats">
@@ -604,6 +621,9 @@
       <label for="pHtmlFile" style="margin-top:10px;display:block;">Ou chargez le fichier HTML ici (stocké dans Supabase)</label>
       <input id="pHtmlFile" type="file" accept=".html,.htm,text/html" onchange="handleProtoHtmlSelect(event)">
       <div id="pHtmlStatus" style="font-size:0.78rem;color:rgba(var(--paper-rgb),0.5);margin-top:6px;"></div>
+      <label style="margin-top:10px;display:flex;align-items:center;gap:8px;"><input id="pProtect" type="checkbox" checked style="width:auto;"> Protéger par mot de passe (généré automatiquement)</label>
+      <label for="pPass" style="margin-top:8px;display:block;">Mot de passe du prototype (enregistré, non modifiable)</label>
+      <input id="pPass" type="text" readonly placeholder="Généré au chargement du fichier HTML" style="font-family:'IBM Plex Mono',monospace;">
     </div>
     <div class="modal-actions">
       <button class="modal-cancel" onclick="closeProtoModal()">Annuler</button>
@@ -933,8 +953,8 @@
   }
 
   function renderContentBlocks(){
-    if(settingsCache.heroTitle) document.querySelectorAll('[data-field="heroTitle"]').forEach(el=> el.textContent = settingsCache.heroTitle);
-    if(settingsCache.heroText) document.querySelectorAll('[data-field="heroText"]').forEach(el=> el.textContent = settingsCache.heroText);
+    if(settingsCache.heroTitle2) document.querySelectorAll('[data-field="heroTitle2"]').forEach(el=> el.textContent = settingsCache.heroTitle2);
+    if(settingsCache.heroText2) document.querySelectorAll('[data-field="heroText2"]').forEach(el=> el.textContent = settingsCache.heroText2);
     if(settingsCache.introText) document.querySelectorAll('[data-field="introText"]').forEach(el=> el.textContent = settingsCache.introText);
     if(settingsCache.servicesIntro) document.querySelectorAll('[data-field="servicesIntro"]').forEach(el=> el.textContent = settingsCache.servicesIntro);
     if(settingsCache.productsIntro) document.querySelectorAll('[data-field="productsIntro"]').forEach(el=> el.textContent = settingsCache.productsIntro);
@@ -996,8 +1016,8 @@
     document.getElementById('cEmail').value = settingsCache.email;
     document.getElementById('cAddress').value = settingsCache.address || DEFAULTS.address;
     document.getElementById('cMapUrl').value = settingsCache.mapUrl || DEFAULTS.mapUrl;
-    document.getElementById('cHeroTitle').value = fieldVal('heroTitle', '[data-field="heroTitle"]');
-    document.getElementById('cHeroText').value = fieldVal('heroText', '[data-field="heroText"]');
+    document.getElementById('cHeroTitle').value = fieldVal('heroTitle2', '[data-field="heroTitle2"]');
+    document.getElementById('cHeroText').value = fieldVal('heroText2', '[data-field="heroText2"]');
     document.getElementById('cServicesIntro').value = fieldVal('servicesIntro', '[data-field="servicesIntro"]');
     document.getElementById('cProductsIntro').value = fieldVal('productsIntro', '[data-field="productsIntro"]');
     document.getElementById('cContactIntro').value = fieldVal('contactIntro', '[data-field="contactIntro"]');
@@ -1011,15 +1031,15 @@
   }
 
   async function saveContentInfo(){
-    const heroTitle = document.getElementById('cHeroTitle').value.trim();
-    const heroText = document.getElementById('cHeroText').value.trim();
+    const heroTitle2 = document.getElementById('cHeroTitle').value.trim();
+    const heroText2 = document.getElementById('cHeroText').value.trim();
     const servicesIntro = document.getElementById('cServicesIntro').value.trim();
     const productsIntro = document.getElementById('cProductsIntro').value.trim();
     const contactIntro = document.getElementById('cContactIntro').value.trim();
     const footerCopyright = document.getElementById('cFooterCopyright').value.trim();
     const footerTagline = document.getElementById('cFooterTagline').value.trim();
-    if(heroTitle) await saveSetting('heroTitle', heroTitle);
-    if(heroText) await saveSetting('heroText', heroText);
+    if(heroTitle2) await saveSetting('heroTitle2', heroTitle2);
+    if(heroText2) await saveSetting('heroText2', heroText2);
     if(servicesIntro) await saveSetting('servicesIntro', servicesIntro);
     if(productsIntro) await saveSetting('productsIntro', productsIntro);
     if(contactIntro) await saveSetting('contactIntro', contactIntro);
@@ -1401,10 +1421,8 @@
   let protoCache = [];
   /* Prototypes intégrés au site (modifiables / supprimables en mode édition) */
   const BUILTIN_PROTOS = [
-    { id:'builtin-explorateur', name:"Robot explorateur MDF", img:"", link:"robot-explorateur-mdf.html",
-      description:"Guide d'assemblage pas à pas en 3D d'un robot explorateur à chenilles en MDF découpé au laser : 45 pièces numérotées, tête à deux capteurs, antennes, bras et pinces articulés en M3. On tourne la maquette, on avance d'étape en étape, puis on bouge les bras et les pinces." },
-    { id:'builtin-humanoide', name:"Robot humanoïde MDF", img:"", link:"robot-humanoide-mdf.html",
-      description:"Guide d'assemblage pas à pas en 3D d'un robot humanoïde articulé en MDF découpé au laser : 67 pièces numérotées, épaules, coudes, hanches et genoux boulonnés en M3. On tourne la maquette, on avance d'étape en étape, puis on plie les bras et les jambes avec des curseurs ou des poses prêtes (salut, marche)." }
+    { id:'builtin-biped', name:"Robot biped MDF", img:"assets/proto-robot-biped.jpg", link:"robot-biped-mdf.html",
+      description:"Guide d'assemblage pas à pas en 3D d'un robot biped en MDF découpé au laser. Accès libre : on tourne la maquette et on avance d'étape en étape." },
   ];
   function allProtos(){
     loadProtos();
@@ -1450,7 +1468,8 @@
         <div class="product-body">
           <div class="product-name">${escapeHtml(p.name)}</div>
           <div class="product-desc">${escapeHtml(p.description||"")}</div>
-          ${href ? `<a class="proto-open" href="${escapeAttr(href)}" target="_blank" rel="noopener">Voir la méthode d'assemblage →</a>` : ''}
+          ${href ? `<a class="proto-open" href="${escapeAttr(href)}" target="_blank" rel="noopener">${/[?&]enc=1/.test(href) ? "🔒 Méthode d'assemblage (mot de passe)" : "Voir la méthode d'assemblage →"}</a>` : ''}
+          ${editMode && p.pass ? `<div style="font-family:'IBM Plex Mono',monospace;font-size:.8rem;margin-top:8px;">🔑 ${escapeHtml(p.pass)}</div>` : ''}
           <div class="product-actions" style="display:${editMode?'flex':'none'};margin-top:8px;">
             <button onclick="openProtoModal('${p.id}')">Modifier</button>
             <button onclick="deleteProto('${p.id}')">Supprimer</button>
@@ -1486,23 +1505,29 @@
     statusEl.textContent = fail ? `${ok} photo(s) envoyée(s) ✓, ${fail} échec(s).` : `${ok} photo(s) compressée(s) et envoyée(s) ✓`;
     event.target.value = "";
   }
+  let pendingProtoHtml = null;
+  const PASS_ALPHA = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+  function genProtoPass(){
+    const r = crypto.getRandomValues(new Uint8Array(12));
+    const p = [0,1,2].map(g=>Array.from(r.slice(g*4,g*4+4)).map(x=>PASS_ALPHA[x%PASS_ALPHA.length]).join('')).join('-');
+    document.getElementById('pPass').value = p;
+    return p;
+  }
+  const b64enc = u8 => { let s=''; for(let i=0;i<u8.length;i+=0x8000) s+=String.fromCharCode.apply(null,u8.subarray(i,i+0x8000)); return btoa(s); };
+  async function encryptHtml(html, pass){
+    const salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12));
+    const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pass), 'PBKDF2', false, ['deriveKey']);
+    const key = await crypto.subtle.deriveKey({name:'PBKDF2', salt, iterations:200000, hash:'SHA-256'}, base, {name:'AES-GCM', length:256}, false, ['encrypt']);
+    const ct = new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM', iv}, key, new TextEncoder().encode(html)));
+    return JSON.stringify({v:1, s:b64enc(salt), i:b64enc(iv), c:b64enc(ct)});
+  }
   async function handleProtoHtmlSelect(event){
     const file = (event.target.files||[])[0];
     if(!file) return;
-    const st = document.getElementById('pHtmlStatus');
-    if(!supabaseClient){ st.textContent = "Connexion à la base de données indisponible."; return; }
-    st.textContent = "Envoi en cours...";
-    const path = `prototypes/${Date.now()}-${Math.random().toString(36).slice(2,6)}.txt`;
-    try{
-      const blob = new Blob([await file.text()], { type: 'text/plain' });
-      const { error } = await supabaseClient.storage.from('images').upload(path, blob, { upsert: true, contentType: 'text/plain' });
-      if(error){ st.textContent = "Erreur d'envoi : " + error.message; return; }
-      const { data } = supabaseClient.storage.from('images').getPublicUrl(path);
-      const title = document.getElementById('pName').value.trim();
-      document.getElementById('pLink').value = 'viewer.html?src=' + encodeURIComponent(data.publicUrl) + (title ? '&t=' + encodeURIComponent(title) : '');
-      st.textContent = "Fichier envoyé ✓ — le lien est rempli automatiquement.";
-    }catch(e){ console.error(e); st.textContent = "Erreur lors de l'envoi."; }
-    event.target.value = "";
+    pendingProtoHtml = await file.text();
+    const prot = document.getElementById('pProtect').checked;
+    if(prot && !document.getElementById('pPass').value) genProtoPass();
+    document.getElementById('pHtmlStatus').textContent = "Fichier prêt : « " + file.name + " ». Il sera envoyé à l'enregistrement" + (prot ? ", chiffré avec le mot de passe ci-dessous." : ", en accès libre.");
   }
   function openProtoModal(id){
     loadProtos();
@@ -1516,18 +1541,39 @@
     protoPhotos = p ? parsePhotos(p.img) : [];
     document.getElementById('pUploadStatus').textContent = "";
     document.getElementById('pHtmlStatus').textContent = "";
+    document.getElementById('pPass').value = p ? (p.pass||"") : "";
+    document.getElementById('pProtect').checked = p ? !!p.pass || /[?&]enc=1/.test(p.link||"") : true;
+    pendingProtoHtml = null;
     renderProtoPhotoList();
   }
   function closeProtoModal(){ document.getElementById('protoModal').classList.remove('open'); }
   async function saveProto(){
     const name = document.getElementById('pName').value.trim();
     if(!name){ alert("Le titre est obligatoire."); return; }
+    const protect = document.getElementById('pProtect').checked;
+    let pass = protect ? document.getElementById('pPass').value.trim() : "";
+    if(protect && pendingProtoHtml && !pass) pass = genProtoPass();
+    let link = document.getElementById('pLink').value.trim();
+    if(protect && !pendingProtoHtml && !pass){ alert("Pour protéger un prototype, chargez d'abord son fichier HTML : le mot de passe est généré à ce moment."); return; }
+    if(pendingProtoHtml){
+      if(!supabaseClient){ alert("Connexion à la base de données indisponible."); return; }
+      const st = document.getElementById('pHtmlStatus'); st.textContent = "Envoi en cours...";
+      try{
+        const body = pass ? await encryptHtml(pendingProtoHtml, pass) : pendingProtoHtml;
+        const path = `prototypes/${Date.now()}-${Math.random().toString(36).slice(2,6)}.txt`;
+        const { error } = await supabaseClient.storage.from('images').upload(path, new Blob([body], {type:'text/plain'}), { upsert:true, contentType:'text/plain' });
+        if(error){ st.textContent = "Erreur d'envoi : " + error.message; return; }
+        const { data } = supabaseClient.storage.from('images').getPublicUrl(path);
+        link = 'viewer.html?src=' + encodeURIComponent(data.publicUrl) + (pass ? '&enc=1' : '') + '&t=' + encodeURIComponent(name);
+      }catch(e){ console.error(e); st.textContent = "Erreur lors de l'envoi."; return; }
+    }
     const entry = {
       id: document.getElementById('editProtoId').value || Date.now().toString(36),
       name,
       description: document.getElementById('pDesc').value.trim(),
       img: protoPhotos.join('|'),
-      link: document.getElementById('pLink').value.trim()
+      link,
+      pass
     };
     loadProtos();
     const idx = protoCache.findIndex(x=>x.id===entry.id);
