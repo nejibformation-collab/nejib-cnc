@@ -166,6 +166,12 @@
     background:rgba(var(--paper-rgb),0.02);
   }
   .toolpath-box svg{width:100%;height:100%;}
+  .hero>div,.hero-visuals,.visual-pair>.toolpath-box{min-width:0;}
+  .hero-visuals{display:flex;flex-direction:column;gap:18px;}
+  .visual-pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;}
+  .visual-pair .coord-label{font-size:.58rem;bottom:8px;left:8px;}
+  .vis-tag{position:absolute;top:8px;left:8px;font-family:'IBM Plex Mono';font-size:.6rem;letter-spacing:.08em;text-transform:uppercase;color:var(--orange);z-index:1;}
+  .hero-visuals .hero-actions .btn-primary{display:block;width:100%;text-align:center;}
   .toolpath-path{
     fill:none;stroke:var(--orange);stroke-width:1.6;
     stroke-dasharray:1400;stroke-dashoffset:1400;
@@ -538,12 +544,11 @@
     <div class="eyebrow">Usinage CNC bois · Impression 3D · Innovate · Design · Create</div>
     <h1 data-field="heroTitle2">Vos idées prennent <em>forme</em>, en bois comme en 3D.</h1>
     <p data-field="heroText2">Nejib CNC conçoit et fabrique vos pièces sur mesure : découpe bois sur commande numérique (panneaux, agencement, mobilier) et impression 3D personnalisée (prototypes, pièces techniques, objets déco, cadeaux).</p>
-    <div class="hero-actions">
-      <a href="#contactForm" class="btn-primary">Demander un devis</a>
-      <a href="formation.html" class="btn-outline">Découvrir la formation enfants</a>
-    </div>
   </div>
-  <div class="toolpath-box">
+  <div class="hero-visuals">
+   <div class="visual-pair">
+    <div class="toolpath-box">
+      <div class="vis-tag">Gravure bois</div>
     <svg viewBox="0 0 400 400">
       <rect x="0.5" y="0.5" width="399" height="399" class="toolpath-guide"/>
       <line x1="0" y1="200" x2="400" y2="200" class="toolpath-guide" stroke-dasharray="3 6"/>
@@ -553,6 +558,24 @@
       <circle cx="100" cy="300" r="4" class="toolpath-dot"/>
     </svg>
     <div class="coord-label">X 214.6 · Y 88.2 · Z -3.00</div>
+  </div>
+    <div class="toolpath-box">
+      <div class="vis-tag">Impression 3D</div>
+      <svg viewBox="0 0 400 400">
+        <rect x="0.5" y="0.5" width="399" height="399" class="toolpath-guide"/>
+        <line x1="0" y1="200" x2="400" y2="200" class="toolpath-guide" stroke-dasharray="3 6"/>
+        <line x1="200" y1="0" x2="200" y2="400" class="toolpath-guide" stroke-dasharray="3 6"/>
+        <line x1="40" y1="340" x2="360" y2="340" class="toolpath-guide" style="stroke-width:2"/>
+        <path class="toolpath-path" style="stroke-dasharray:2600;stroke-dashoffset:2600;animation-duration:6s,3s" d="M130,330 L270,330 L278,310 L122,310 L116,290 L284,290 L288,270 L112,270 L112,250 L288,250 L284,230 L116,230 L122,210 L278,210 L276,190 L124,190 L118,170 L282,170 L292,150 L108,150"/>
+        <polygon points="98,108 118,108 111,147 105,147" class="toolpath-guide" style="fill:rgba(var(--paper-rgb),0.12)"/>
+        <rect x="92" y="72" width="32" height="36" class="toolpath-guide" style="fill:rgba(var(--paper-rgb),0.08)"/>
+        <circle cx="130" cy="330" r="4" class="toolpath-dot"/>
+        <circle cx="108" cy="150" r="4" class="toolpath-dot"/>
+      </svg>
+      <div class="coord-label">Couche 10 · 0.4 mm · 210 °C</div>
+    </div>
+   </div>
+   <div class="hero-actions"><a href="#contactForm" class="btn-primary">Demander un devis</a></div>
   </div>
 </section>
 <div class="stats">
