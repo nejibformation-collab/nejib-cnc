@@ -260,6 +260,9 @@
   @media(max-width:600px){.products-viewer{padding:0 40px;} .pv-arrow{width:34px;height:34px;font-size:22px;} .pv-prev{left:3px;} .pv-next{right:3px;}}
   .pv-counter{text-align:center;margin-top:12px;font-family:'IBM Plex Mono',monospace;font-size:.8rem;color:rgba(var(--paper-rgb),0.6);}
   /* LISTE VERTICALE (produits / formations) */
+  .cat-tabs{display:flex;gap:10px;margin:0 0 22px;flex-wrap:wrap;}
+  .cat-tab{flex:1;min-width:140px;padding:14px 18px;background:transparent;border:1px solid var(--line);color:var(--paper);font-family:'Rajdhani',sans-serif;font-weight:700;font-size:1rem;letter-spacing:.06em;text-transform:uppercase;cursor:pointer;}
+  .cat-tab.active{background:var(--orange);border-color:var(--orange);color:var(--btn-text);}
   #itemsViewer{max-width:860px;padding:0;}
   #itemsViewer .products-grid{flex-direction:column;gap:18px;overflow:visible;scroll-snap-type:none;}
   #itemsViewer .products-grid .product-card{flex:0 0 auto;scroll-snap-align:none;}
@@ -409,12 +412,12 @@
     border:1px solid var(--line);color:var(--paper);
     padding:10px;font-family:'IBM Plex Sans';font-size:0.82rem;
   }
-  .field input, .field textarea{
+  .field input, .field textarea, .field select{
     width:100%;background:rgba(var(--paper-rgb),0.04);
     border:1px solid var(--line);color:var(--paper);
     padding:13px 14px;font-family:'IBM Plex Sans';font-size:0.92rem;
   }
-  .field input:focus, .field textarea:focus{
+  .field input:focus, .field textarea:focus, .field select:focus{
     outline:none;border-color:var(--orange);
   }
   .field textarea{resize:vertical;min-height:100px;}
@@ -496,8 +499,7 @@
     </div>
     <ul>
       <li><a href="#services">Usinage bois</a></li>
-      <li><a href="#impression3d">Impression 3D</a></li>
-      <li><a href="#produits">Produits</a></li>
+      <li><a href="#produits" onclick="setCat(null)">Produits</a></li>
       <li><a href="formation.html">Formation enfants</a></li>
       <li><a href="#contact">Contact</a></li>
     </ul>
@@ -506,8 +508,7 @@
     <button class="hamburger-btn" onclick="toggleMobileNav()" aria-label="Menu">☰</button>
     <div class="mobile-nav-panel" id="mobileNavPanel">
       <a href="#services" onclick="closeMobileNav()">Usinage bois</a>
-      <a href="#impression3d" onclick="closeMobileNav()">Impression 3D</a>
-      <a href="#produits" onclick="closeMobileNav()">Produits</a>
+      <a href="#produits" onclick="setCat(null);closeMobileNav()">Produits</a>
       <a href="formation.html" onclick="closeMobileNav()">Formation enfants</a>
       <a href="#contact" onclick="closeMobileNav()">Contact</a>
       <a href="#contactForm" class="nav-cta" onclick="closeMobileNav()">Demander un devis</a>
@@ -543,22 +544,6 @@
     <div class="coord-label">X 214.6 · Y 88.2 · Z -3.00</div>
   </div>
 </section>
-
-<section id="impression3d">
-  <div class="section-head">
-    <div class="eyebrow">Impression 3D</div>
-    <h2>Impression 3D personnalisée</h2>
-    <p>De l'idée à l'objet. Envoyez-nous votre fichier 3D, un croquis ou une simple photo : nous modélisons et imprimons votre pièce, à l'unité ou en petite série.</p>
-  </div>
-  <div class="services-grid">
-    <div class="service-card"><h3>Prototypes et maquettes</h3></div>
-    <div class="service-card"><h3>Pièces de remplacement</h3></div>
-    <div class="service-card"><h3>Décoration et cadeaux personnalisés</h3></div>
-    <div class="service-card"><h3>Logos, enseignes et porte-clés</h3></div>
-  </div>
-  <div style="margin-top:28px;"><a href="#contactForm" class="btn-primary">Demander un devis</a></div>
-</section>
-
 <div class="stats">
   <div class="wrap">
     <div class="stat"><div class="num">±0.1mm</div><div class="label">Tolérance d'usinage bois</div></div>
@@ -595,6 +580,21 @@
     <button class="btn-small active" onclick="openServiceModal()">+ Ajouter un service</button>
   </div>
   <div class="services-grid" id="servicesGrid"></div>
+</section>
+
+<section id="impression3d">
+  <div class="section-head">
+    <div class="eyebrow">Impression 3D</div>
+    <h2>Impression 3D personnalisée</h2>
+    <p>De l'idée à l'objet. Envoyez-nous votre fichier 3D, un croquis ou une simple photo : nous modélisons et imprimons votre pièce, à l'unité ou en petite série.</p>
+  </div>
+  <div class="services-grid">
+    <div class="service-card"><h3>Prototypes et maquettes</h3></div>
+    <div class="service-card"><h3>Pièces de remplacement</h3></div>
+    <div class="service-card"><h3>Décoration et cadeaux personnalisés</h3></div>
+    <div class="service-card"><h3>Logos, enseignes et porte-clés</h3></div>
+  </div>
+  <div style="margin-top:28px;"><a href="#contactForm" class="btn-primary">Demander un devis</a></div>
 </section>
 
 <div class="modal-overlay" id="protoModal">
@@ -675,6 +675,11 @@
       <button class="btn-small" id="editToggleBtn" onclick="toggleEditMode()">Mode édition</button>
     </div>
   </div>
+  <div class="cat-tabs" id="catTabs">
+    <button type="button" class="cat-tab" data-cat="bois" onclick="setCat('bois')">Gravure en bois</button>
+    <button type="button" class="cat-tab" data-cat="3d" onclick="setCat('3d')">Impression 3D</button>
+  </div>
+  <div id="catHint" style="text-align:center;color:rgba(var(--paper-rgb),0.6);margin:10px 0 20px;">Choisissez une catégorie pour voir les produits.</div>
   <div class="products-viewer" id="itemsViewer">
     <button type="button" class="pv-arrow pv-prev" id="pvPrev" onclick="slideItems(-1)" aria-label="Précédent">‹</button>
     <div class="products-grid" id="itemsGrid"></div>
@@ -693,6 +698,10 @@
     <div class="field">
       <label for="iName">Nom du produit</label>
       <input id="iName" type="text" placeholder="Ex: Table basse en chêne">
+    </div>
+    <div class="field">
+      <label for="iCat">Catégorie</label>
+      <select id="iCat"><option value="bois">Gravure en bois</option><option value="3d">Impression 3D</option></select>
     </div>
     <div class="field">
       <label for="iPrice">Prix (DT)</label>
@@ -1300,8 +1309,27 @@
     const p=document.getElementById('protoGrid'); if(p) p.addEventListener('scroll', ()=>requestAnimationFrame(updateProtoSlider));
   });
 
+  let currentCat = null;
+  function getCats(){ try{ return JSON.parse(settingsCache.productCats||'{}')||{}; }catch(e){ return {}; } }
+  function catOf(id){ return getCats()[String(id)] || 'bois'; }
+  function setCat(c){
+    currentCat = c;
+    document.querySelectorAll('.cat-tab').forEach(b=>b.classList.toggle('active', b.dataset.cat===c));
+    renderItems();
+  }
+  async function setItemCat(id, cat){
+    const m = getCats(); m[String(id)] = cat;
+    const v = JSON.stringify(m);
+    await saveSetting('productCats', v);
+    settingsCache.productCats = v;
+  }
   async function renderItems(){
-    const list = await loadItems();
+    const all = await loadItems();
+    document.querySelectorAll('.cat-tab').forEach(b=>b.classList.toggle('active', b.dataset.cat===currentCat));
+    const viewer = document.getElementById('itemsViewer');
+    if(!currentCat){ viewer.style.display = 'none'; document.getElementById('catHint').style.display = 'block'; return; }
+    viewer.style.display = ''; document.getElementById('catHint').style.display = 'none';
+    const list = all.filter(p=>catOf(p.id)===currentCat);
     const grid = document.getElementById('itemsGrid');
     grid.innerHTML = "";
     if(list.length === 0){
@@ -1359,12 +1387,14 @@
       document.getElementById('iPrice').value = p.price||"";
       setPhotos(parsePhotos(p.img));
       document.getElementById('iDesc').value = p.description||"";
+      document.getElementById('iCat').value = catOf(p.id);
     } else {
       document.getElementById('modalTitle').textContent = "Ajouter";
       document.getElementById('iName').value = "";
       document.getElementById('iPrice').value = "";
       setPhotos([]);
       document.getElementById('iDesc').value = "";
+      document.getElementById('iCat').value = currentCat || 'bois';
     }
   }
   function closeItemModal(){ document.getElementById('itemModal').classList.remove('open'); }
@@ -1376,13 +1406,18 @@
     const img = photos.join('|');
     const description = document.getElementById('iDesc').value.trim();
     const editId = document.getElementById('editId').value;
-    let error;
+    const cat = document.getElementById('iCat').value;
+    let error, newId = editId;
     if(editId){
       ({ error } = await supabaseClient.from(TABLE_NAME).update({ name, price, img, description }).eq('id', editId));
     } else {
-      ({ error } = await supabaseClient.from(TABLE_NAME).insert([{ name, price, img, description }]));
+      let data;
+      ({ data, error } = await supabaseClient.from(TABLE_NAME).insert([{ name, price, img, description }]).select());
+      if(data && data[0]) newId = data[0].id;
     }
     if(error){ alert("Erreur lors de l'enregistrement : " + error.message); return; }
+    if(newId) await setItemCat(newId, cat);
+    currentCat = cat;
     closeItemModal();
     renderItems();
   }
@@ -1696,11 +1731,12 @@
     }
   }
 
-  function handleQuoteParam(){
+  async function handleQuoteParam(){
     try{
       const qp = new URLSearchParams(location.search);
       const q = qp.get('quote');
       if(!q) return;
+      if(catOf(q)!==currentCat){ currentCat = catOf(q); await renderItems(); }
       const qi = document.getElementById('qty-'+q);
       const n = parseInt(qp.get('qty'));
       if(qi && n>0){ qi.value = n; updateItemTotal(q); }
