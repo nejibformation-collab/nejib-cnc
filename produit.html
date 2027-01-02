@@ -70,6 +70,8 @@
   }
   function esc(s){ const d=document.createElement('div'); d.textContent = s==null?"":s; return d.innerHTML; }
   function escA(s){ return esc(s).replace(/"/g,'&quot;'); }
+  function isVideo(u){ return /\.(mp4|webm|mov|m4v)(\?|#|$)/i.test(u||''); }
+  function mainHtml(u,name){ return isVideo(u) ? `<video class="main" id="mainPhoto" src="${escA(u)}" controls playsinline preload="metadata"></video>` : `<img class="main" id="mainPhoto" src="${escA(u)}" alt="${escA(name)}">`; }
   function parsePhotos(str){ return (str||"").split('|').map(s=>s.trim()).filter(Boolean); }
 
   const params = new URLSearchParams(location.search);
@@ -85,7 +87,8 @@
   let item = null;
 
   function switchPhoto(btn){
-    document.getElementById('mainPhoto').src = btn.querySelector('img').src;
+    const old = document.getElementById('mainPhoto');
+    old.insertAdjacentHTML('afterend', mainHtml(btn.dataset.u, item.name)); old.remove();
     document.querySelectorAll('.thumbs button').forEach(b=>b.classList.remove('active'));
     btn.classList.add('active');
   }
@@ -108,8 +111,8 @@
     document.title = `${item.name} — Nejib CNC`;
     document.getElementById('main').innerHTML = `
       <div class="gallery">
-        ${photos.length ? `<img class="main" id="mainPhoto" src="${escA(photos[0])}" alt="${escA(item.name)}">` : `<div class="noimg">Pas d'image</div>`}
-        ${photos.length>1 ? `<div class="thumbs">${photos.map((u,i)=>`<button type="button" class="${i===0?'active':''}" onclick="switchPhoto(this)"><img src="${escA(u)}" alt=""></button>`).join('')}</div>` : ''}
+        ${photos.length ? mainHtml(photos[0], item.name) : `<div class="noimg">Pas d'image</div>`}
+        ${photos.length>1 ? `<div class="thumbs">${photos.map((u,i)=>`<button type="button" class="${i===0?'active':''}" data-u="${escA(u)}" onclick="switchPhoto(this)" style="position:relative;">${isVideo(u) ? `<video src="${escA(u)}#t=0.1" muted preload="metadata" playsinline style="width:100%;height:100%;object-fit:cover;pointer-events:none;"></video><span style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;font-size:1.2rem;text-shadow:0 0 4px #000;">▶</span>` : `<img src="${escA(u)}" alt="">`}</button>`).join('')}</div>` : ''}
       </div>
       <h1>${esc(item.name)}</h1>
       ${item.price ? `<div class="price">${esc(item.price)}</div>` : ''}

@@ -301,7 +301,9 @@
   .thumbs img{width:100%;height:100%;object-fit:cover;display:block;}
   .photo-list{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;}
   .photo-thumb{position:relative;width:76px;height:76px;border:1px solid var(--line);}
-  .photo-thumb img{width:100%;height:100%;object-fit:cover;display:block;}
+  .photo-thumb img,.photo-thumb video{width:100%;height:100%;object-fit:cover;display:block;}
+  .vplay{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);color:#fff;font-style:normal;font-size:1.3rem;text-shadow:0 0 4px #000;pointer-events:none;}
+  .vid-badge{position:absolute;top:10px;left:10px;z-index:2;background:rgba(0,0,0,.65);color:#fff;font-family:'IBM Plex Mono',monospace;font-size:.7rem;padding:4px 8px;border-radius:3px;}
   .photo-thumb button{position:absolute;top:-8px;right:-8px;width:22px;height:22px;border-radius:50%;border:none;background:#c0392b;color:#fff;font-size:14px;line-height:1;cursor:pointer;}
   .photo-thumb span{position:absolute;bottom:0;left:0;right:0;background:rgba(0,0,0,.6);color:#fff;font-size:.6rem;text-align:center;padding:1px 0;}
   .proto-block{margin-top:0;}
@@ -749,8 +751,8 @@
       <input id="iPrice" type="text" placeholder="Ex: 250">
     </div>
     <div class="field">
-      <label for="iImgFile">Photos (vous pouvez en choisir plusieurs)</label>
-      <input id="iImgFile" type="file" accept="image/*" multiple onchange="handleImageSelect(event)">
+      <label for="iImgFile">Photos et vidéos (vous pouvez en choisir plusieurs — vidéo : 50 Mo maximum)</label>
+      <input id="iImgFile" type="file" accept="image/*,video/*" multiple onchange="handleImageSelect(event)">
       <div id="uploadStatus" style="font-size:0.78rem;color:rgba(var(--paper-rgb),0.5);margin-top:6px;"></div>
       <div id="photoList" class="photo-list"></div>
       <input id="iImg" type="hidden">
@@ -1249,12 +1251,13 @@
   }
 
   let photos = [];
+  function isVideo(u){ return /\.(mp4|webm|mov|m4v)(\?|#|$)/i.test(u||''); }
   function parsePhotos(str){ return (str||"").split('|').map(s=>s.trim()).filter(Boolean); }
   function setPhotos(arr){ photos = arr.slice(); renderPhotoList(); const el=document.getElementById('uploadStatus'); if(el) el.textContent=""; const f=document.getElementById('iImgFile'); if(f) f.value=""; }
   function renderPhotoList(){
     const box = document.getElementById('photoList');
     if(!box) return;
-    box.innerHTML = photos.map((u,i)=>`<div class="photo-thumb"><img src="${escapeAttr(u)}" alt=""><button type="button" onclick="removePhoto(${i})" aria-label="Retirer">×</button>${i===0?'<span>Principale</span>':''}</div>`).join('');
+    box.innerHTML = photos.map((u,i)=>`<div class="photo-thumb">${isVideo(u) ? `<video src="${escapeAttr(u)}#t=0.1" muted preload="metadata" playsinline></video><em class="vplay">▶</em>` : `<img src="${escapeAttr(u)}" alt="">`}<button type="button" onclick="removePhoto(${i})" aria-label="Retirer">×</button>${i===0?'<span>Principale</span>':''}</div>`).join('');
   }
   function removePhoto(i){ photos.splice(i,1); renderPhotoList(); }
   function swapMain(btn){
@@ -1275,13 +1278,21 @@
     }
     let ok = 0, fail = 0;
     for(let i=0;i<files.length;i++){
-      statusEl.textContent = `Envoi de la photo ${i+1}/${files.length}...`;
-      let blob;
-      try{ blob = await compressImage(files[i], 1280, 0.82); }
-      catch(e){ console.error("Compression failed, using original file:", e); blob = files[i]; }
-      const path = `${TABLE_NAME}/${Date.now()}-${i}-${Math.random().toString(36).slice(2,6)}.jpg`;
+      const isVid = (files[i].type||'').startsWith('video/');
+      if(isVid && files[i].size > 50*1024*1024){ alert("La vidéo « " + files[i].name + " » dépasse 50 Mo : raccourcissez-la ou réduisez sa qualité."); fail++; continue; }
+      statusEl.textContent = `Envoi ${isVid ? 'de la vidéo' : 'de la photo'} ${i+1}/${files.length}...`;
+      let blob, ext = 'jpg', ctype = 'image/jpeg';
+      if(isVid){
+        blob = files[i]; ctype = files[i].type || 'video/mp4';
+        ext = (files[i].name.split('.').pop()||'mp4').toLowerCase().replace(/[^a-z0-9]/g,'');
+        if(!/^(mp4|webm|mov|m4v)$/.test(ext)) ext = ctype.includes('webm') ? 'webm' : 'mp4';
+      } else {
+        try{ blob = await compressImage(files[i], 1280, 0.82); }
+        catch(e){ console.error("Compression failed, using original file:", e); blob = files[i]; }
+      }
+      const path = `${TABLE_NAME}/${Date.now()}-${i}-${Math.random().toString(36).slice(2,6)}.${ext}`;
       try{
-        const { error: uploadError } = await supabaseClient.storage.from('images').upload(path, blob, { upsert: true, contentType: 'image/jpeg' });
+        const { error: uploadError } = await supabaseClient.storage.from('images').upload(path, blob, { upsert: true, contentType: ctype });
         if(uploadError){ console.error(uploadError); fail++; continue; }
         const { data } = supabaseClient.storage.from('images').getPublicUrl(path);
         photos.push(data.publicUrl);
@@ -1289,7 +1300,7 @@
         renderPhotoList();
       }catch(e){ console.error(e); fail++; }
     }
-    statusEl.textContent = fail ? `${ok} photo(s) envoyée(s) ✓, ${fail} échec(s).` : `${ok} photo(s) compressée(s) et envoyée(s) ✓`;
+    statusEl.textContent = fail ? `${ok} fichier(s) envoyé(s) ✓, ${fail} échec(s).` : `${ok} fichier(s) envoyé(s) ✓`;
     event.target.value = "";
   }
 
@@ -1383,8 +1394,10 @@
       card.className = 'product-card';
       const plist = parsePhotos(p.img);
       const detailHref = `produit.html?t=${TABLE_NAME}&id=${encodeURIComponent(p.id)}`;
-      const imgHtml = `<a class="card-link" href="${detailHref}">` + (plist.length
-        ? `<img class="product-img" src="${escapeAttr(plist[0])}" alt="${escapeAttr(p.name)}">`
+      const cover = plist.find(u=>!isVideo(u)) || plist[0];
+      const vidBadge = plist.some(isVideo) ? '<span class="vid-badge">▶ Vidéo</span>' : '';
+      const imgHtml = `<a class="card-link" href="${detailHref}" style="position:relative;display:block;">` + vidBadge + (plist.length
+        ? (isVideo(cover) ? `<video class="product-img" src="${escapeAttr(cover)}#t=0.1" muted playsinline preload="metadata" style="pointer-events:none;"></video>` : `<img class="product-img" src="${escapeAttr(cover)}" alt="${escapeAttr(p.name)}">`)
         : `<div class="product-img" style="display:flex;align-items:center;justify-content:center;color:rgba(var(--paper-rgb),0.25);font-family:'IBM Plex Mono';font-size:0.75rem;">Pas d'image</div>`) + `</a>`;
       const priceHtml = p.price ? `<div class="product-price">${escapeHtml(p.price)}</div>` : '';
       const priceNum = parseFloat((p.price||'').toString().replace(',','.'));
@@ -1557,7 +1570,7 @@
   }
   function renderProtoPhotoList(){
     const box = document.getElementById('pPhotoList');
-    box.innerHTML = protoPhotos.map((u,i)=>`<div class="photo-thumb"><img src="${escapeAttr(u)}" alt=""><button type="button" onclick="removeProtoPhoto(${i})" aria-label="Retirer">×</button>${i===0?'<span>Principale</span>':''}</div>`).join('');
+    box.innerHTML = protoPhotos.map((u,i)=>`<div class="photo-thumb">${isVideo(u) ? `<video src="${escapeAttr(u)}#t=0.1" muted preload="metadata" playsinline></video><em class="vplay">▶</em>` : `<img src="${escapeAttr(u)}" alt="">`}<button type="button" onclick="removeProtoPhoto(${i})" aria-label="Retirer">×</button>${i===0?'<span>Principale</span>':''}</div>`).join('');
   }
   function removeProtoPhoto(i){ protoPhotos.splice(i,1); renderProtoPhotoList(); }
   async function handleProtoImageSelect(event){
@@ -1578,7 +1591,7 @@
         protoPhotos.push(data.publicUrl); ok++; renderProtoPhotoList();
       }catch(e){ console.error(e); fail++; }
     }
-    statusEl.textContent = fail ? `${ok} photo(s) envoyée(s) ✓, ${fail} échec(s).` : `${ok} photo(s) compressée(s) et envoyée(s) ✓`;
+    statusEl.textContent = fail ? `${ok} fichier(s) envoyé(s) ✓, ${fail} échec(s).` : `${ok} fichier(s) envoyé(s) ✓`;
     event.target.value = "";
   }
   let pendingProtoHtml = null;
